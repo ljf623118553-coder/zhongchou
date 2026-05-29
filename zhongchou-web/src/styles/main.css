@@ -1,0 +1,401 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f0f2f5;
+  color: #1f2937;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Layout ========== */
+.app-shell,
+.admin-shell {
+  min-height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  background: #ffffff;
+  border-bottom: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  padding: 0 24px;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.brand,
+.admin-brand {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.brand {
+  background: linear-gradient(135deg, #409eff, #764abc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.top-menu {
+  flex: 1;
+  border-bottom: none !important;
+}
+
+.top-menu :deep(.el-menu-item) {
+  font-size: 15px;
+  height: 60px;
+  line-height: 60px;
+}
+
+.top-menu :deep(.el-menu-item.is-active) {
+  font-weight: 600;
+}
+
+.admin-aside {
+  background: linear-gradient(180deg, #1a1f36 0%, #172033 100%);
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.12);
+}
+
+.admin-brand {
+  color: #ffffff;
+  padding: 20px 24px;
+  font-size: 20px;
+  letter-spacing: 1px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 8px;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border-bottom: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  padding: 0 24px;
+  height: 60px;
+}
+
+/* ========== Login ========== */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764abc 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.login-page::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at center, rgba(255,255,255,0.1) 0%, transparent 70%);
+  animation: loginBgPulse 8s ease-in-out infinite;
+}
+
+@keyframes loginBgPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.login-panel {
+  width: 420px;
+  border-radius: 16px;
+  padding: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.login-panel :deep(.el-card__body) {
+  padding: 32px 40px;
+}
+
+.login-panel h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  text-align: center;
+  background: linear-gradient(135deg, #409eff, #764abc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.login-panel p {
+  margin: 0 0 24px;
+  color: #909399;
+  text-align: center;
+  font-size: 14px;
+}
+
+.login-panel :deep(.el-tabs__nav-wrap::after) {
+  display: none;
+}
+
+.full-button {
+  width: 100%;
+  height: 44px;
+  font-size: 16px;
+  border-radius: 8px;
+  margin-top: 4px;
+}
+
+/* ========== Page Title ========== */
+.page-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.page-title h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #303133;
+}
+
+/* ========== Cards ========== */
+.el-card {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.3s ease;
+}
+
+.el-card:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* ========== Project Cards (Home) ========== */
+.project-card {
+  margin-bottom: 18px;
+  cursor: pointer;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+}
+
+.project-cover,
+.detail-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 160px;
+  margin: -20px -20px 16px -20px;
+  border-radius: 0;
+  background: linear-gradient(135deg, #e8f3ff 0%, #f0e8ff 100%);
+  color: #409eff;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.project-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-card p {
+  color: #909399;
+  font-size: 13px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 40px;
+}
+
+.project-card :deep(.el-progress) {
+  margin-top: 12px;
+}
+
+.project-card :deep(.el-progress-bar__outer) {
+  border-radius: 100px;
+}
+
+.project-card :deep(.el-progress-bar__inner) {
+  border-radius: 100px;
+}
+
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 12px 0 0;
+  color: #606266;
+  font-size: 13px;
+}
+
+.project-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ========== Detail Page ========== */
+.detail-head {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 28px;
+}
+
+.detail-cover {
+  height: 240px;
+  border-radius: 12px;
+  margin: 0;
+}
+
+.detail-page :deep(.el-page-header) {
+  margin-bottom: 4px;
+}
+
+.detail-page :deep(.el-page-header__title) {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* ========== Stats (Admin Dashboard) ========== */
+.stat-label {
+  color: #909399;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  margin-top: 4px;
+  font-size: 32px;
+  font-weight: 700;
+  color: #303133;
+}
+
+/* ========== Tables ========== */
+.el-table {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.el-table th.el-table__cell {
+  background-color: #fafafa !important;
+  font-weight: 600;
+  color: #606266;
+}
+
+.el-table--border .el-table__cell {
+  border-right: none;
+}
+
+.el-table--border::after,
+.el-table--border::before,
+.el-table--border .el-table__inner-wrapper::before {
+  display: none;
+}
+
+/* ========== Pagination ========== */
+.pagination-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+  padding: 16px 0 8px;
+}
+
+/* ========== Filter Bar ========== */
+.filter-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.filter-area {
+  display: flex;
+  gap: 12px;
+}
+
+/* ========== Main Content Spacing ========== */
+.el-main {
+  padding: 24px;
+  background: #f0f2f5;
+}
+
+/* ========== Menu Overrides ========== */
+.admin-aside :deep(.el-menu) {
+  border-right: none;
+  padding: 4px 8px;
+}
+
+.admin-aside :deep(.el-menu-item) {
+  border-radius: 8px;
+  margin-bottom: 4px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 14px;
+}
+
+.admin-aside :deep(.el-menu-item.is-active) {
+  background: rgba(64, 158, 255, 0.2) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.admin-aside :deep(.el-menu-item:hover) {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ========== Button Polish ========== */
+.el-button--primary {
+  box-shadow: 0 2px 6px rgba(64, 158, 255, 0.3);
+}
+
+/* ========== Tag Polish ========== */
+.el-tag {
+  border-radius: 6px;
+}
+
+/* ========== Empty State ========== */
+.el-empty {
+  padding: 40px 0;
+}
+
+/* ========== Scrollbar ========== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c0c4cc;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
