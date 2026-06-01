@@ -36,6 +36,10 @@ export function updateProject(id, data) {
   return http.put(`/admin/projects/${id}`, data)
 }
 
+export function deleteProject(id) {
+  return http.delete(`/admin/projects/${id}`)
+}
+
 export function updateUserInfo(id, data) {
   return http.put(`/admin/users/${id}`, data)
 }

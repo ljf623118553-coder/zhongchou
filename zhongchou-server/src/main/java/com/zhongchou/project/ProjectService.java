@@ -325,6 +325,23 @@ public class ProjectService {
         projectMapper.deleteById(projectId);
     }
 
+    @Transactional
+    public void adminDeleteProject(Long projectId) {
+        CrowdfundingProject project = projectMapper.selectById(projectId);
+        if (project == null) {
+            throw new IllegalArgumentException("项目不存在");
+        }
+        // 删除关联的回报档位
+        rewardMapper.delete(
+                new LambdaQueryWrapper<ProjectReward>().eq(ProjectReward::getProjectId, projectId)
+        );
+        // 删除关联的审核记录
+        auditRecordMapper.delete(
+                new LambdaQueryWrapper<ProjectAuditRecord>().eq(ProjectAuditRecord::getProjectId, projectId)
+        );
+        projectMapper.deleteById(projectId);
+    }
+
     public List<ProjectCategory> listCategories() {
         return categoryMapper.selectList(
                 new LambdaQueryWrapper<ProjectCategory>()

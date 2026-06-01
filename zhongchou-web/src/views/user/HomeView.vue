@@ -18,6 +18,7 @@
       <el-col v-for="project in projects" :key="project.id" :xs="24" :sm="12" :lg="8">
         <el-card class="project-card" shadow="hover" @click="$router.push(`/user/projects/${project.id}`)">
           <div class="project-cover">
+            <img v-if="project.coverUrl" :src="project.coverUrl" class="project-cover-img" @error="$event.target.style.display='none'" />
             <span class="cover-badge">{{ project.categoryId ? getCategoryName(project.categoryId) : '未分类' }}</span>
           </div>
           <h3>{{ project.title }}</h3>
@@ -126,6 +127,15 @@ function getCategoryName(id) {
 }
 .project-cover {
   position: relative;
+  height: 160px;
+  margin: -20px -20px 16px -20px;
+  background: linear-gradient(135deg, #e8f3ff 0%, #f0e8ff 100%);
+  overflow: hidden;
+}
+.project-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .cover-badge {
   position: absolute;

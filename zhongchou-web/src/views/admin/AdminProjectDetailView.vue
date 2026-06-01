@@ -18,6 +18,9 @@
         <el-row :gutter="24">
           <el-col :span="16">
             <el-card shadow="never">
+              <div v-if="project.coverUrl" class="admin-cover-wrap">
+                <img :src="project.coverUrl" class="admin-cover-image" @error="$event.target.parentElement.style.display='none'" />
+              </div>
               <h2 class="detail-title">{{ project.title }}</h2>
               <p class="summary">{{ project.summary }}</p>
               <el-descriptions :column="2" border style="margin-top: 16px">
@@ -77,7 +80,7 @@
                   <el-input-number v-model="form.targetAmount" :min="1" :precision="2" style="width: 220px" />
                 </el-form-item>
                 <el-form-item label="截止时间">
-                  <el-date-picker v-model="form.endTime" type="datetime" style="width: 100%" />
+                  <el-date-picker v-model="form.endTime" type="date" value-format="YYYY-MM-DDTHH:mm:ss" style="width: 100%" @change="onEndDateChange" />
                 </el-form-item>
                 <el-form-item label="项目状态">
                   <el-select v-model="form.status" style="width: 100%">
@@ -104,7 +107,7 @@
               <div v-for="(reward, index) in form.rewards" :key="index" class="reward-edit-item">
                 <div class="reward-edit-header">
                   <span class="reward-edit-index">档位 {{ index + 1 }}</span>
-                  <el-button type="danger" text size="small" @click="removeReward(index)">删除</el-button>
+                  <el-button type="danger" text size="small" @click="removeReward(index)" :disabled="form.rewards.length <= 1">删除</el-button>
                 </div>
                 <el-row :gutter="16">
                   <el-col :span="12">
@@ -185,7 +188,13 @@ function startEdit() {
   form.summary = project.value.summary
   form.categoryId = project.value.categoryId
   form.targetAmount = project.value.targetAmount
-  form.endTime = project.value.endTime
+  // 处理日期格式，确保兼容
+  const endTime = project.value.endTime
+  if (endTime) {
+    form.endTime = endTime.replace(' ', 'T').substring(0, 19)
+  } else {
+    form.endTime = ''
+  }
   form.status = project.value.status
   form.coverUrl = project.value.coverUrl || ''
   form.detail = project.value.detail || ''
@@ -197,11 +206,28 @@ function cancelEdit() {
   editing.value = false
 }
 
+function onEndDateChange(val) {
+  if (val) {
+    try {
+      const d = new Date(val)
+      if (isNaN(d.getTime())) return
+      const pad = n => String(n).padStart(2, '0')
+      form.endTime = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T23:59:00`
+    } catch (e) {
+      console.error('日期解析失败:', e)
+    }
+  }
+}
+
 function addReward() {
   form.rewards.push({ id: null, title: '', description: '', amount: 199, totalQuantity: null, deliveryTime: '' })
 }
 
 async function removeReward(index) {
+  if (form.rewards.length <= 1) {
+    ElMessage.warning('至少需要一个回报档位')
+    return
+  }
   try {
     await ElMessageBox.confirm('确定删除该回报档位？', '提示', { type: 'warning' })
     form.rewards.splice(index, 1)
@@ -209,6 +235,12 @@ async function removeReward(index) {
 }
 
 async function handleSave() {
+  // 验证回报档位
+  const validRewards = form.rewards.filter(r => r.title && r.amount)
+  if (validRewards.length === 0) {
+    ElMessage.warning('请至少添加一个回报档位')
+    return
+  }
   saving.value = true
   try {
     await updateProject(route.params.id, {
@@ -220,7 +252,7 @@ async function handleSave() {
       status: form.status,
       coverUrl: form.coverUrl || null,
       detail: form.detail,
-      rewards: form.rewards.filter(r => r.title && r.amount).map(r => ({
+      rewards: validRewards.map(r => ({
         id: r.id,
         title: r.title,
         description: r.description,
@@ -270,6 +302,18 @@ function formatTime(t) {
   font-size: 22px;
   font-weight: 700;
   color: #303133;
+}
+.admin-cover-wrap {
+  margin: -20px -20px 20px -20px;
+  max-height: 240px;
+  overflow: hidden;
+  border-radius: 4px 4px 0 0;
+}
+.admin-cover-image {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  display: block;
 }
 .summary {
   color: #606266;

@@ -32,10 +32,24 @@
                 <el-input-number v-model="form.targetAmount" :min="1" :precision="2" style="width: 220px" />
               </el-form-item>
               <el-form-item label="截止时间" prop="endTime">
-                <el-date-picker v-model="form.endTime" type="datetime" style="width: 100%" />
+                <el-date-picker v-model="form.endTime" type="date" value-format="YYYY-MM-DDTHH:mm:ss" :default-time="defaultTime" style="width: 100%" @change="onEndDateChange" />
               </el-form-item>
               <el-form-item label="封面图">
-                <el-input v-model="form.coverUrl" placeholder="图片URL" />
+                <div class="cover-upload-wrap">
+                  <el-upload
+                    :show-file-list="false"
+                    :before-upload="handleCoverUpload"
+                    accept="image/*"
+                    :loading="uploadingCover"
+                  >
+                    <img v-if="form.coverUrl" :src="form.coverUrl" class="cover-preview" @error="form.coverUrl = ''" />
+                    <div v-else class="cover-placeholder">
+                      <el-icon :size="28"><Plus /></el-icon>
+                      <span>点击上传封面</span>
+                    </div>
+                  </el-upload>
+                  <el-input v-if="form.coverUrl" v-model="form.coverUrl" placeholder="或输入图片URL" style="margin-top: 8px" clearable />
+                </div>
               </el-form-item>
               <el-form-item label="项目详情">
                 <el-input v-model="form.detail" type="textarea" :rows="6" />
@@ -46,7 +60,7 @@
             <div v-for="(reward, index) in form.rewards" :key="index" class="reward-edit-item">
               <div class="reward-edit-header">
                 <span class="reward-edit-index">档位 {{ index + 1 }}</span>
-                <el-button type="danger" text size="small" @click="removeReward(index)">删除</el-button>
+                <el-button type="danger" text size="small" @click="removeReward(index)" :disabled="form.rewards.length <= 1">删除</el-button>
               </div>
               <el-row :gutter="16">
                 <el-col :span="12">
@@ -139,8 +153,10 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Plus } from '@element-plus/icons-vue'
 import { getMyProjectDetail, updateMyProject, submitProject } from '../../api/project'
 import { listCategories } from '../../api/category'
+import { uploadImage } from '../../api/upload'
 
 const route = useRoute()
 const router = useRouter()
@@ -152,6 +168,36 @@ const submitting = ref(false)
 const formRef = ref(null)
 
 const isDraft = computed(() => project.value?.status === 'DRAFT')
+
+const defaultTime = new Date(2000, 1, 1, 23, 59, 0)
+const uploadingCover = ref(false)
+
+function onEndDateChange(val) {
+  if (val) {
+    try {
+      const d = new Date(val)
+      if (isNaN(d.getTime())) return
+      const pad = n => String(n).padStart(2, '0')
+      form.endTime = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T23:59:00`
+    } catch (e) {
+      console.error('日期解析失败:', e)
+    }
+  }
+}
+
+async function handleCoverUpload(file) {
+  uploadingCover.value = true
+  try {
+    const { data } = await uploadImage(file)
+    form.coverUrl = data.data
+    ElMessage.success('封面上传成功')
+  } catch {
+    ElMessage.error('封面上传失败')
+  } finally {
+    uploadingCover.value = false
+  }
+  return false
+}
 
 const form = reactive({
   title: '',
@@ -187,7 +233,13 @@ onMounted(async () => {
     form.summary = project.value.summary
     form.categoryId = project.value.categoryId
     form.targetAmount = project.value.targetAmount
-    form.endTime = project.value.endTime
+    // 处理日期格式，确保兼容
+    const endTime = project.value.endTime
+    if (endTime) {
+      form.endTime = endTime.replace(' ', 'T').substring(0, 19)
+    } else {
+      form.endTime = ''
+    }
     form.coverUrl = project.value.coverUrl || ''
     form.detail = project.value.detail || ''
     form.rewards = (project.value.rewards || []).map(r => ({ ...r }))
@@ -201,6 +253,10 @@ function addReward() {
 }
 
 async function removeReward(index) {
+  if (form.rewards.length <= 1) {
+    ElMessage.warning('至少需要一个回报档位')
+    return
+  }
   try {
     await ElMessageBox.confirm('确定删除该回报档位？', '提示', { type: 'warning' })
     form.rewards.splice(index, 1)
@@ -229,6 +285,12 @@ function buildSaveData() {
 
 async function handleSave() {
   await formRef.value.validate()
+  // 验证回报档位
+  const validRewards = form.rewards.filter(r => r.title && r.amount)
+  if (validRewards.length === 0) {
+    ElMessage.warning('请至少添加一个回报档位')
+    return
+  }
   saving.value = true
   try {
     await updateMyProject(route.params.id, buildSaveData())
@@ -243,6 +305,12 @@ async function handleSave() {
 
 async function handleSubmit() {
   await formRef.value.validate()
+  // 验证回报档位
+  const validRewards = form.rewards.filter(r => r.title && r.amount)
+  if (validRewards.length === 0) {
+    ElMessage.warning('请至少添加一个回报档位')
+    return
+  }
   submitting.value = true
   try {
     await updateMyProject(route.params.id, buildSaveData())
@@ -415,5 +483,36 @@ function formatTime(t) {
   font-size: 14px;
   font-weight: 600;
   color: #303133;
+}
+.cover-upload-wrap {
+  width: 100%;
+}
+.cover-preview {
+  width: 200px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #dcdfe6;
+}
+.cover-placeholder {
+  width: 200px;
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #dcdfe6;
+  border-radius: 8px;
+  color: #909399;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.cover-placeholder:hover {
+  border-color: #409eff;
+  color: #409eff;
+}
+.cover-placeholder span {
+  font-size: 13px;
+  margin-top: 4px;
 }
 </style>

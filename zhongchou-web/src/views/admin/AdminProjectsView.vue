@@ -34,11 +34,12 @@
         <el-table-column prop="createdAt" label="创建时间" width="170">
           <template #default="{ row }">{{ formatTime(row.createdAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="240" fixed="right">
+        <el-table-column label="操作" width="300" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" size="small" @click="$router.push(`/admin/projects/${row.id}`)">查看/编辑</el-button>
             <el-button v-if="row.status === 'PENDING_AUDIT'" type="success" size="small" @click="handleAudit(row, 'APPROVED')">通过</el-button>
             <el-button v-if="row.status === 'PENDING_AUDIT'" type="danger" size="small" plain @click="handleAudit(row, 'REJECTED')">驳回</el-button>
+            <el-button type="danger" size="small" plain @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -61,7 +62,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
-import { getAllProjects, auditProject } from '../../api/admin'
+import { getAllProjects, auditProject, deleteProject } from '../../api/admin'
 
 const route = useRoute()
 const projects = ref([])
@@ -114,6 +115,15 @@ async function handleAudit(row, result) {
   await auditProject(row.id, { result, reason })
   ElMessage.success(result === 'APPROVED' ? '已通过' : '已驳回')
   loadProjects()
+}
+
+async function handleDelete(row) {
+  try {
+    await ElMessageBox.confirm(`确定删除项目「${row.title}」？删除后不可恢复。`, '删除项目', { type: 'warning' })
+    await deleteProject(row.id)
+    ElMessage.success('已删除')
+    loadProjects()
+  } catch {}
 }
 
 function statusLabel(status) {

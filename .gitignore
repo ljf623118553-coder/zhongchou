@@ -5,4 +5,7 @@ dist/
 .vscode/
 *.log
 *.iml
+uploads/
+application.yml
+vite.config.js
 

@@ -93,6 +93,12 @@ public class AdminController {
         return ApiResponse.success();
     }
 
+    @DeleteMapping("/projects/{id}")
+    public ApiResponse<Void> deleteProject(@PathVariable Long id) {
+        projectService.adminDeleteProject(id);
+        return ApiResponse.success();
+    }
+
     @GetMapping("/orders")
     public ApiResponse<Page<SupportOrder>> listOrders(
             @RequestParam(defaultValue = "1") int pageNum,

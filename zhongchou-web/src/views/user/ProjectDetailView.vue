@@ -8,6 +8,7 @@
       <el-col :xs="24" :md="14">
         <el-card shadow="never" class="detail-card">
           <div class="detail-cover">
+            <img v-if="project.coverUrl" :src="project.coverUrl" class="cover-image" @error="$event.target.style.display='none'" />
             <span class="cover-badge">{{ project.categoryName || '未分类' }}</span>
           </div>
           <h2 class="detail-title">{{ project.title }}</h2>
@@ -162,7 +163,7 @@ async function handleSupport() {
 }
 .detail-cover {
   position: relative;
-  height: 200px;
+  height: 240px;
   margin: -20px -20px 20px -20px;
   display: flex;
   align-items: center;
@@ -171,6 +172,15 @@ async function handleSupport() {
   color: #409eff;
   font-weight: 700;
   font-size: 16px;
+  overflow: hidden;
+}
+.cover-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .cover-badge {
   background: rgba(255, 255, 255, 0.9);
